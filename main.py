@@ -1,11 +1,11 @@
-import json,os,sys,urllib.request as R,urllib.error as E
+import json,os,sys,urllib.request as R
 U=os.environ.get('MAKEFUN_ENV_URL') or sys.exit(1)
-S=[];J=[];NM=[];MB=[];MW=[];KB=[];DR=(range(4),(2,3),(0,1));L=lambda z:z[5]
+S,J,NM,MB,MW,KB=[],[],[],[],[],[];DR=(range(4),(2,3),(0,1));L=lambda z:z[5]
 for i in range(32):
  r,c=i//4,(i%4)*2+i//4%2
  NM.append('abcdefgh'[c]+str(r+1))
- MB.append(r*6+(4 if r==0 else 0));MW.append((7-r)*6+(4 if r==7 else 0));KB.append((min(c,7-c)+min(r,7-r))*4)
- s=[];j=[]
+ MB.append(r*6+4*(r==0));MW.append((7-r)*6+4*(r==7));KB.append((min(c,7-c)+min(r,7-r))*4)
+ s,j=[],[]
  for d,f in((-1,-1),(-1,1),(1,-1),(1,1)):
   a,b=r+d,c+f;m=a*4+b//2 if 0<=a<8 and 0<=b<8 else -1;s.append(m);a+=d;b+=f;j.append((m,a*4+b//2) if m>=0 and 0<=a<8 and 0<=b<8 else(-1,-1))
  S.append(tuple(s));J.append(tuple(j))
@@ -17,7 +17,7 @@ def P(t):
   elif ch=='B':k|=1<<i
   elif ch=='w':o|=1<<i
   elif ch=='W':p|=1<<i
- z=t.split();return m,k,o,p,0 if z[1]=='b' else 1,int(z[2])
+ z=t.split();return m,k,o,p,z[1]!='b',int(z[2])
 def H(m,k,o,p,s):
  x=m|k;f=0;Q=m|k|o|p
  while x:
@@ -37,7 +37,7 @@ def G(m,k,o,p,s,u):
     f=1;vk=3 if pp>>md&1 else 1
     a,b,c,D=mm,kk,oo,pp
     a&=~(1<<q);b&=~(1<<q);c&=~(1<<md);D&=~(1<<md)
-    cr=ld>27 if s==0 else ld<4
+    cr=ld//4==7-7*s
     if g or not cr:
      if g:b|=1<<ld
      else:a|=1<<ld
@@ -56,11 +56,11 @@ def G(m,k,o,p,s,u):
   for d in DR[0 if g else 1+s]:
    ld=S[q][d]
    if ld>=0 and not Q>>ld&1:
-    a,b,c,D=m,k,o,p;a&=~(1<<q);b&=~(1<<q)
-    cr=ld>27 if s==0 else ld<4
+    a,b=m,k;a&=~(1<<q);b&=~(1<<q)
+    cr=ld//4==7-7*s
     if g or cr:b|=1<<ld
     else:a|=1<<ld
-    R.append((c,D,a,b,(q,ld),(not(g or cr),-(ld//4 if s==0 else 7-ld//4)),u+1))
+    R.append((o,p,a,b,(q,ld),(not(g or cr),-(ld//4 if s==0 else 7-ld//4)),u+1))
  R.sort(key=L);return R
 def W(x,A):
  v=0
@@ -69,10 +69,10 @@ def W(x,A):
  return v
 def V(m,k,o,p,s):
  a=m.bit_count();b=k.bit_count();c=o.bit_count();e=p.bit_count()
- d=(a-c)*100+(b-e)*300
+ d=(a-c)*100+(b-e)*130
  v=d+d*(24-a-b-c-e)//32
- A=MB if s==0 else MW;C=MW if s==0 else MB
- return v+W(m,A)+W(k,KB)-W(o,C)-W(p,KB)
+ A,B=(MB,MW)if s==0 else(MW,MB)
+ return v+W(m,A)+W(k,KB)-W(o,B)-W(p,KB)
 N=0;B=20000;T={};K=[[0,0] for _ in range(31)]
 def A(m,k,o,p,s,d,a,b,u):
  global N
@@ -81,27 +81,24 @@ def A(m,k,o,p,s,d,a,b,u):
  if N>B:return V(m,k,o,p,s)
  z=m|k<<32|o<<64|p<<96|s<<128|u<<129
  t=T.get(z)
- if t and t[0]>=d:
-  if t[2]==0:return t[1]
-  if t[2]==1 and t[1]>=b:return t[1]
-  if t[2]==2 and t[1]<=a:return t[1]
+ if t and t[0]>=d and(t[2]==0 or t[2]==1 and t[1]>=b or t[2]==2 and t[1]<=a):return t[1]
  if d<=0:
   h=H(m,k,o,p,s)
   if h==0:return-9999-d
   if h==2:return V(m,k,o,p,s)
  g=G(m,k,o,p,s,u)
  if not g:return-9999-d
- if t:g.sort(key=lambda x:(x[4]!=t[3],x[4] not in K[d]))
- elif d>0:g.sort(key=lambda x:x[4] not in K[d])
- w=-99999;ao=a;bp=None
+ g.sort(key=lambda x:(x[4]!=t[3]if t else 0,x[4]not in K[d]))
+ w=-99999;ao=a;bp=0;j=0
  for nm,nk,no,np,ph,ky,nu in g:
-  v=-A(nm,nk,no,np,1-s,d-1,-b,-a,nu)
+  v=-A(nm,nk,no,np,1-s,d-2 if j>2 and ky[0]>=0 and d>2 else d-1,-b,-a,nu)
   if v>w:w=v;bp=ph
   if v>a:a=v
   if a>=b:
    if ky[0]>=0:K[d][1]=K[d][0];K[d][0]=ph
    break
- T[z]=(d,w,0 if ao<w<b else 1 if w>=b else 2,bp)
+  j+=1
+ if d>=T.get(z,(0,))[0]:T[z]=(d,w,0 if ao<w<b else 1 if w>=b else 2,bp)
  return w
 def BM(t):
  m,k,o,p,s,u=P(t)
@@ -112,7 +109,7 @@ def BM(t):
  N=0;T={}
  bp=g[0][4]
  for d in range(1,31):
-  a=-20000;bv=-20000;cp=None
+  a=bv=-20000;cp=0
   for nm,nk,no,np,ph,ky,nu in g:
    v=-A(nm,nk,no,np,1-s,d-1,-20000,-a,nu)
    if v>bv:bv=v;cp=ph
@@ -127,7 +124,7 @@ def post(q,b):
  r=R.Request(U+q,data=json.dumps(b).encode(),headers={'content-type':'application/json'})
  try:
   with R.urlopen(r) as x:return json.load(x)
- except E.HTTPError as e:sys.exit(e.code)
+ except Exception:sys.exit(1)
 if __name__=='__main__':
  while 1:
   g=post('/game',{})
