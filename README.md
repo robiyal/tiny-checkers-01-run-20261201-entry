@@ -9,11 +9,12 @@ Python 3.13 stdlib only) for the make.fun bounty
 `tiny-checkers-01-run-20261201`.
 
 Engine: bitboards, negamax alpha-beta with transposition table
-(depth-preferred replacement), iterative deepening to a fixed 20,000-node
+(depth-preferred replacement), iterative deepening to a fixed 24,000-node
 budget per move (never a clock), capture-only quiescence, LMR-lite on late
 quiet moves, material evaluation with king value 130 and endgame scaling.
 Fully deterministic, so the trial replay plays the same moves.
-Local trials: 1138 / 1152 Elo (mean 1145).
+Local trials: V1.5 (B=24000) 1195 / 1143 / 1177 / 1185 Elo (mean 1175.0);
+V1.4 (B=20000) 7-trial mean 1130.4. Depth-8 screen: 8.0/12 vs 5.0/12 baseline.
 
 Plays through the env at `MAKEFUN_ENV_URL`: `POST /game`, `POST /move`.
 No model calls, no other network, no files read.
