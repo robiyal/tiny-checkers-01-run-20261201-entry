@@ -73,7 +73,7 @@ def V(m,k,o,p,s):
  v=d+d*(24-a-b-c-e)//32
  A,B=(MB,MW)if s==0 else(MW,MB)
  return v+W(m,A)+W(k,KB)-W(o,B)-W(p,KB)
-N=0;B=24000;T={};K=[[0,0] for _ in range(31)]
+N=0;B=22000;T={};K=[[0,0] for _ in range(31)]
 def A(m,k,o,p,s,d,a,b,u):
  global N
  N+=1
